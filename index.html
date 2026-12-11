@@ -1,803 +1,598 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Avicopilot SN — Carnet Avicole & Calculateur</title>
-    <!-- Chargement de Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chargement de la police Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Chargement de Chart.js pour le graphique de croissance -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        forest: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
-                            600: '#16a34a',
-                            700: '#15803d',
-                            800: '#166534',
-                            900: '#14532d',
-                        },
-                        amber: {
-                            50: '#fffbeb',
-                            100: '#fef3c7',
-                            500: '#f59e0b',
-                            600: '#d97706',
-                            700: '#b45309',
-                        },
-                        cream: '#FAF9F6'
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            background-color: #E5E7EB;
-            font-family: 'Inter', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* Conteneur centré façon smartphone sur grand écran, plein écran sur mobile */
-        .app-shell {
-            max-width: 440px;
-            margin: 0 auto;
-            min-height: 100vh;
-            background-color: #FAF9F6;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-            position: relative;
-        }
-        /* Suppression des flèches sur les inputs numériques pour un look mobile propre */
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-        /* Animation douce pour les transitions d'onglets */
-        .tab-content {
-            animation: fadeIn 0.22s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        /* Animation pulsation alerte thermique */
-        @keyframes pulseAlert {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.015); }
-        }
-        .alert-pulse {
-            animation: pulseAlert 1.5s infinite;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avicopilot SN — Carnet Numérique & Simulateur Avicole</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background-color: #f3f4f6; }
+    .tab-active { border-bottom: 3px solid #15803d; color: #15803d; font-weight: 700; }
+    .card { background: white; border-radius: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="text-gray-800 pb-20">
 
-<div class="app-shell">
-    <!-- EN-TÊTE FIXE -->
-    <header class="bg-forest-900 text-white px-4 pt-4 pb-3 sticky top-0 z-30 rounded-b-2xl shadow-md">
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-forest-950 font-extrabold text-lg shadow-inner">
-                    🐔
-                </div>
-                <div>
-                    <h1 class="font-extrabold text-base tracking-tight leading-tight">Avicopilot <span class="text-amber-400">SN</span></h1>
-                    <p class="text-[11px] text-forest-100 opacity-90">Copilote Élevage & Coûts</p>
-                </div>
-            </div>
-            <!-- Badge Mode Hors-Ligne Actif -->
-            <div class="flex items-center gap-1.5 bg-forest-800 border border-forest-600/60 px-2.5 py-1 rounded-full">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-[11px] font-semibold text-emerald-100">Hors-Ligne Actif</span>
-            </div>
+  <!-- Header -->
+  <header class="bg-green-800 text-white px-4 py-4 shadow-md sticky top-0 z-20">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🐔</span>
+          <h1 class="text-lg font-bold tracking-tight">Avicopilot SN</h1>
         </div>
-    </header>
-
-    <!-- ZONE DE NOTIFICATION / TOAST (Remplace alert()) -->
-    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[400px] pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
-        <div id="toast-box" class="bg-forest-900 text-white px-4 py-3 rounded-xl shadow-lg border border-forest-700 flex items-center gap-3 text-sm font-medium">
-            <span id="toast-icon" class="text-lg">✅</span>
-            <span id="toast-message">Action enregistrée</span>
-        </div>
+        <p class="text-xs text-green-200">Copilote hors-ligne • Suivi Cobb 500 & Coût Aliment</p>
+      </div>
+      <span class="inline-flex items-center gap-1.5 bg-green-700/80 border border-green-500/40 text-xs px-2.5 py-1 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+        Mode Hors-Ligne
+      </span>
     </div>
+  </header>
 
-    <!-- CONTENU PRINCIPAL DÉFILABLE -->
-    <main class="flex-1 px-4 pt-4 pb-24 overflow-y-auto">
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-gray-200 sticky top-[72px] z-10">
+    <div class="max-w-lg mx-auto grid grid-cols-3 text-center text-sm">
+      <button onclick="switchTab('suivi')" id="btn-suivi" class="py-3 tab-active transition">
+        📊 Suivi & IC
+      </button>
+      <button onclick="switchTab('aliment')" id="btn-aliment" class="py-3 text-gray-500 transition">
+        🌾 Coût Aliment
+      </button>
+      <button onclick="switchTab('evolution')" id="btn-evolution" class="py-3 text-gray-500 transition">
+        🏗️ Évolution
+      </button>
+    </div>
+  </nav>
 
-        <!-- ========================================================= -->
-        <!-- ONGLET 1 : SUIVI BANDE (COBB 500)                         -->
-        <!-- ========================================================= -->
-        <section id="tab-suivi" class="tab-content space-y-4">
-            <!-- Carte Bande Active -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-bold uppercase tracking-wider text-forest-700 bg-forest-50 px-2.5 py-0.5 rounded-full border border-forest-200">
-                        Bande Active
-                    </span>
-                    <span id="header-day-badge" class="text-xs font-extrabold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-                        Jour 25 / 35
-                    </span>
-                </div>
-                <h2 class="text-lg font-extrabold text-slate-900 mt-1">Bande #04 — 500 sujets Cobb 500</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Démarrage : 13 Nov. • Alimentation mixte (Maison + Mélasse)</p>
-            </div>
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-            <!-- Cartes KPI Rapides -->
-            <div class="grid grid-cols-2 gap-3">
-                <!-- KPI Poids Moyen -->
-                <div class="col-span-2 bg-gradient-to-br from-forest-800 to-forest-900 text-white rounded-2xl p-4 shadow-sm">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-medium text-forest-100">Poids moyen actuel (<span id="kpi-day-label">J25</span>)</p>
-                            <div class="flex items-baseline gap-2 mt-1">
-                                <span id="kpi-weight" class="text-3xl font-extrabold tracking-tight">1 490 g</span>
-                            </div>
-                        </div>
-                        <span id="kpi-weight-diff" class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold px-2.5 py-1 rounded-xl">
-                            +45 g vs Standard
-                        </span>
-                    </div>
-                    <p class="text-[11px] text-forest-200 mt-2">
-                        Référence Cobb 500 à <span id="kpi-ref-day">J25</span> : <strong id="kpi-ref-weight" class="text-white">1 445 g</strong>
-                    </p>
-                </div>
+    <!-- ==================== TAB 1 : SUIVI DE BANDE & IC EXACT ==================== -->
+    <section id="tab-suivi" class="space-y-4">
 
-                <!-- KPI Mortalité -->
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-                    <p class="text-xs font-medium text-slate-500">Mortalité cumulée</p>
-                    <p id="kpi-mortality-pct" class="text-xl font-extrabold text-slate-900 mt-1">1,8 %</p>
-                    <p id="kpi-mortality-count" class="text-xs font-medium text-slate-600 mt-0.5">9 sujets / 500</p>
-                </div>
+      <!-- Paramètres initiaux de la bande -->
+      <div class="card p-4 space-y-3">
+        <div class="flex justify-between items-center">
+          <h2 class="font-bold text-gray-800 text-base">Bande active : Lot Cobb 500</h2>
+          <button onclick="resetDemoData()" class="text-xs text-green-700 underline">Réinitialiser</button>
+        </div>
 
-                <!-- KPI Indice de Consommation -->
-                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-                    <p class="text-xs font-medium text-slate-500">Indice Conso. (IC)</p>
-                    <p id="kpi-ic" class="text-xl font-extrabold text-amber-600 mt-1">1,48</p>
-                    <p id="kpi-sacs-total" class="text-xs font-medium text-slate-600 mt-0.5">21,6 sacs (50 kg)</p>
-                </div>
-            </div>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Effectif départ (sujets)</label>
+            <input type="number" id="effectifDepart" value="500" onchange="recalculateAll()"
+              class="w-full border border-gray-300 rounded-lg px-3 py-1.5 font-semibold focus:outline-none focus:border-green-600" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Sacs aliment entrés (50 kg)</label>
+            <input type="number" id="sacsEntres" value="30" step="0.5" onchange="recalculateAll()"
+              class="w-full border border-gray-300 rounded-lg px-3 py-1.5 font-semibold focus:outline-none focus:border-green-600" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Sacs restants en stock</label>
+            <input type="number" id="sacsRestants" value="15.2" step="0.1" onchange="recalculateAll()"
+              class="w-full border border-gray-300 rounded-lg px-3 py-1.5 font-semibold focus:outline-none focus:border-green-600" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Sujets vendus / sortis vivants</label>
+            <input type="number" id="sujetsVendus" value="0" onchange="recalculateAll()"
+              class="w-full border border-gray-300 rounded-lg px-3 py-1.5 font-semibold focus:outline-none focus:border-green-600" />
+          </div>
+        </div>
+        <p class="text-[11px] text-gray-500 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+          💡 <strong>Règle terrain :</strong> L’IC est calculé sur l’aliment réellement consommé (entrées − stock restant) et exclut automatiquement les sujets morts du poids vif produit.
+        </p>
+      </div>
 
-            <!-- Graphique Comparatif Courbe Cobb 500 -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-                <div class="flex items-center justify-between mb-3">
-                    <div>
-                        <h3 class="text-sm font-bold text-slate-900">Courbe de croissance (g)</h3>
-                        <p class="text-[11px] text-slate-500">Bande réelle vs Standard Cobb 500</p>
-                    </div>
-                    <div class="flex items-center gap-3 text-[11px] font-semibold">
-                        <span class="flex items-center gap-1 text-forest-700">
-                            <span class="w-2.5 h-2.5 rounded-full bg-forest-600 inline-block"></span> Réel
-                        </span>
-                        <span class="flex items-center gap-1 text-amber-600">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Standard
-                        </span>
-                    </div>
-                </div>
-                <div class="relative h-52 w-full">
-                    <canvas id="growthChart"></canvas>
-                </div>
-            </div>
+      <!-- KPIs clés -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="card p-3.5 border-l-4 border-green-600">
+          <p class="text-xs text-gray-500">Poids moyen actuel (<span id="kpi-jour">J25</span>)</p>
+          <p class="text-xl font-extrabold text-gray-900 mt-0.5"><span id="kpi-poids">1 490</span> g</p>
+          <p id="kpi-ecart" class="text-xs font-medium text-green-700 mt-1">+50 g vs standard Cobb 500</p>
+        </div>
 
-            <!-- Formulaire Rapide de Saisie du Jour -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-                <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-sm font-extrabold text-slate-900">📝 Saisie rapide du jour</h3>
-                    <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg">Mise à jour instantanée</span>
-                </div>
-                <form id="daily-entry-form" class="space-y-3">
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Jour de la bande</label>
-                            <select id="input-day" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-forest-600">
-                                <option value="25" selected>Jour 25</option>
-                                <option value="28">Jour 28</option>
-                                <option value="30">Jour 30</option>
-                                <option value="35">Jour 35 (Vente)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Mortalité du jour</label>
-                            <input type="number" id="input-mortality" value="0" min="0" max="100" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-forest-600" placeholder="0">
-                        </div>
-                    </div>
+        <div class="card p-3.5 border-l-4 border-blue-600">
+          <p class="text-xs text-gray-500">Indice de Consommation (IC)</p>
+          <p class="text-xl font-extrabold text-blue-900 mt-0.5" id="kpi-ic">1.02</p>
+          <p class="text-xs text-gray-500 mt-1">Aliment conso : <strong id="kpi-conso-kg">740</strong> kg</p>
+        </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Sacs consommés</label>
-                            <input type="number" id="input-sacs" value="1.5" step="0.1" min="0" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-forest-600" placeholder="Ex: 1.5">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Poids échantillon (g)</label>
-                            <input type="number" id="input-weight" value="1490" min="50" max="5000" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-forest-600" placeholder="Ex: 1490">
-                        </div>
-                    </div>
+        <div class="card p-3.5 border-l-4 border-amber-500">
+          <p class="text-xs text-gray-500">GMQ (Gain Moyen Quotidien)</p>
+          <p class="text-xl font-extrabold text-gray-900 mt-0.5"><span id="kpi-gmq">57.9</span> g/j</p>
+          <p class="text-xs text-gray-500 mt-1">Poids vif produit : <strong id="kpi-biomasse">724</strong> kg</p>
+        </div>
 
-                    <button type="submit" class="w-full bg-forest-700 hover:bg-forest-800 active:scale-[0.99] text-white font-bold text-sm py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-                        <span>Enregistrer le relevé du jour</span>
-                    </button>
-                </form>
-            </div>
-        </section>
+        <div class="card p-3.5 border-l-4 border-red-500">
+          <p class="text-xs text-gray-500">Sujets vivants présents</p>
+          <p class="text-xl font-extrabold text-gray-900 mt-0.5"><span id="kpi-vivants">486</span> <span class="text-xs font-normal text-gray-500">/ <span id="kpi-depart-lbl">500</span></span></p>
+          <p class="text-xs text-red-600 mt-1">Mortalité cumulée : <strong id="kpi-morts">14</strong> (<span id="kpi-taux-mort">2.8</span>%)</p>
+        </div>
+      </div>
 
-        <!-- ========================================================= -->
-        <!-- ONGLET 2 : CALCULATEUR ALIMENT (FCFA)                     -->
-        <!-- ========================================================= -->
-        <section id="tab-aliment" class="tab-content hidden space-y-4">
-            <!-- Résultat Économie en Temps Réel -->
-            <div class="bg-gradient-to-br from-amber-500 to-amber-600 text-slate-950 rounded-2xl p-4 shadow-md">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-extrabold uppercase tracking-wider bg-white/30 px-2.5 py-0.5 rounded-full">
-                        Comparatif Sac 50 kg
-                    </span>
-                    <span id="calc-savings-pct" class="text-xs font-extrabold bg-forest-900 text-white px-2.5 py-1 rounded-full">
-                        -12,2 % d'économie
-                    </span>
-                </div>
+      <!-- Graphique Cobb 500 -->
+      <div class="card p-4">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="font-bold text-sm text-gray-800">Courbe de croissance vs Standard Cobb 500</h3>
+          <span class="text-[11px] bg-green-100 text-green-800 px-2 py-0.5 rounded-full font-medium">Objectif J35 : 2 250 g</span>
+        </div>
+        <div class="h-52">
+          <canvas id="growthChart"></canvas>
+        </div>
+      </div>
 
-                <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-amber-700/20">
-                    <div>
-                        <p class="text-[11px] font-bold text-amber-950/80">Coût Sac Maison</p>
-                        <p id="calc-homemade-total" class="text-2xl font-extrabold text-slate-950">15 730 F</p>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-[11px] font-bold text-amber-950/80">Gain / sac vs Industriel</p>
-                        <p id="calc-savings-bag" class="text-2xl font-extrabold text-forest-950">+2 270 F</p>
-                    </div>
-                </div>
-
-                <!-- Projection Bande 500 Sujets -->
-                <div class="mt-3 bg-white/90 rounded-xl p-3 flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] font-semibold text-slate-600">Économie estimée (Bande 500 sujets / 35 sacs)</p>
-                        <p id="calc-band-savings" class="text-base font-extrabold text-forest-800">+79 450 FCFA gagnés</p>
-                    </div>
-                    <span class="text-2xl">💰</span>
-                </div>
-            </div>
-
-            <!-- Référence Aliment Industriel -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-                <div class="flex items-center justify-between gap-3">
-                    <div>
-                        <label for="ind-bag-price" class="block text-sm font-bold text-slate-900">Sac Industriel (50 kg)</label>
-                        <p class="text-xs text-slate-500">Prix boutique de référence</p>
-                    </div>
-                    <div class="relative w-36">
-                        <input type="number" id="ind-bag-price" value="18000" step="100" class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-3 pr-12 py-2.5 text-right text-sm font-extrabold text-slate-900 focus:outline-none focus:border-forest-600">
-                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500">FCFA</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Formule Aliment Fabriqué sur Place (50 kg) -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900">Formule Maison (Base 50 kg)</h3>
-                        <p class="text-xs text-slate-500">Modifiez les prix locaux ou quantités</p>
-                    </div>
-                    <span id="total-weight-badge" class="text-xs font-extrabold bg-forest-50 text-forest-800 border border-forest-200 px-2.5 py-1 rounded-lg">
-                        Total : 50 kg
-                    </span>
-                </div>
-
-                <!-- Liste des ingrédients -->
-                <div id="ingredients-list" class="space-y-2.5 pt-1">
-                    <!-- Ingrédient 1 : Maïs -->
-                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-xs font-bold text-slate-800">🌽 Maïs concassé</span>
-                            <span id="sub-mais" class="text-xs font-extrabold text-forest-700">7 200 FCFA</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="text-[10px] font-semibold text-slate-500 block">Quantité (kg)</label>
-                                <input type="number" data-ing="mais" data-field="qty" value="30" step="0.5" min="0" class="ing-input w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900">
-                            </div>
-                            <div>
-                                <label class="text-[10px] font-semibold text-slate-500 block">Prix / kg (FCFA)</label>
-                                <input type="number" data-ing="mais" data-field="price" value="240" step="5" min="0" class="ing-input w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Ingrédient 2 : Tourteau de soja -->
-                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-xs font-bold text-slate-800">🌱 Tourteau de soja</span>
-                            <span id="sub-soja" class="text-xs font-extrabold text-forest-700">4 620 FCFA</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="text-[10px] font-semibold text-slate-500 block">Quantité (kg)</label>
-                                <input type="number" data-ing="soja" data-field="qty" value="11" step="0.5" min="0" class="ing-input w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900">
-                            </div>
-                            <div>
-                                <label class="text-[10px] font-semibold text-slate-500 block">Prix / kg (FCFA)</label>
-                                <input type="number" data-ing="soja" data-field="price" value="420" step="5" min="0" class="ing-input w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Ingrédient 3 : Son de blé -->
-                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-xs font-bold text-slate-800">🌾 Son de blé</span>
-                            <span id="sub-ble" class="text-xs font-extrabold text-forest-700">960 FCFA</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="text-[10px] font-semibold text-slate-500 block">Quantité (kg)</label>
-                                <input type="number" data-ing="ble" data-field="qty" value="6" step="0.5" min="0" class="ing-input w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900">
-                            </div>
-                            <div>
-                                <label class="text-[10px] font-semibold text-slate-500 block">Prix / kg (FCFA)</label>
-                                <input type="number" data-ing="ble" data-field="price" value="160" step="5" min="0" class="ing-input w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Ingrédient 4 : Concentré chair + Minéraux / Mélasse -->
-                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-                        <div class="flex justify-between items-center mb-2">
-                            <span class="text-xs font-bold text-slate-800">🧪 Concentré chair + Mélasse</span>
-                            <span id="sub-conc" class="text-xs font-extrabold text-forest-700">2 950 FCFA</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="text-[10px] font-semibold text-slate-500 block">Quantité (kg)</label>
-                                <input type="number" data-ing="conc" data-field="qty" value="3" step="0.5" min="0" class="ing-input w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900">
-                            </div>
-                            <div>
-                                <label class="text-[10px] font-semibold text-slate-500 block">Prix / kg (FCFA)</label>
-                                <input type="number" data-ing="conc" data-field="price" value="983" step="10" min="0" class="ing-input w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-900">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Conseil terrain -->
-                <div class="bg-forest-50 border border-forest-200 rounded-xl p-3 text-xs text-forest-900 flex gap-2.5 items-start">
-                    <span class="text-base">💡</span>
-                    <p><strong>Astuce terrain :</strong> L'ajout de mélasse diluée fixe la poussière sans machine coûteuse et améliore l'appétence.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- ONGLET 3 : ÉVOLUTION & ÉQUIPEMENT (VISION PROGRESSIVE)    -->
-        <!-- ========================================================= -->
-        <section id="tab-equipement" class="tab-content hidden space-y-4">
-            <!-- Introduction Vision Progressive -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-                <h2 class="text-base font-extrabold text-slate-900">Moderniser étape par étape</h2>
-                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-                    Pas d'investissement lourd ni brusque : on commence par maîtriser les chiffres gratuitement, puis on équipe le bâtiment au rythme de vos bénéfices.
-                </p>
-            </div>
-
-            <!-- PALIER 1 -->
-            <div class="bg-white rounded-2xl p-4 border-2 border-forest-600 shadow-sm relative">
-                <span class="absolute -top-2.5 right-4 bg-forest-700 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                    Palier 1 • Actif (Gratuit)
-                </span>
-                <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-forest-100 text-forest-800 flex items-center justify-center font-extrabold text-lg shrink-0">
-                        📱
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900">Carnet Numérique & Calculateur</h3>
-                        <p class="text-xs text-slate-600 mt-1">
-                            Suivi hors-ligne des bandes Cobb 500, alertes mortalité/poids et optimisation du coût d'aliment en FCFA.
-                        </p>
-                        <div class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-bold text-forest-700">
-                            <span>✓ 0 FCFA de matériel requis</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- PALIER 2 -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative">
-                <span class="absolute -top-2.5 right-4 bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                    Palier 2 • Confort & Économie
-                </span>
-                <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-extrabold text-lg shrink-0">
-                        ⚙️
-                    </div>
-                    <div class="flex-1">
-                        <h3 class="text-sm font-extrabold text-slate-900">Treuils Manuels & Lignes Réglables</h3>
-                        <p class="text-xs text-slate-600 mt-1">
-                            Installation mécanique simple (sans électricité) de lignes d'abreuvoirs/mangeoires relevables pour supprimer le gaspillage d'aliment au sol.
-                        </p>
-                        <!-- Rappel intelligent lié à l'âge de la bande -->
-                        <div class="mt-2.5 bg-amber-50 border border-amber-200/80 rounded-xl p-2.5 text-[11px] text-amber-900">
-                            <strong>🔔 Rappel intégré (Jour 25) :</strong> Hauteur recommandée des mangeoires ajustée au dos des poulets (+3 cm cette semaine).
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- PALIER 3 (AVEC SIMULATION ALERTE THERMIQUE EN DIRECT) -->
-            <div id="palier3-card" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm relative transition-colors duration-300">
-                <span class="absolute -top-2.5 right-4 bg-slate-800 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                    Palier 3 • Sécurité Climatique IoT
-                </span>
-                <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center font-extrabold text-lg shrink-0">
-                        🌡️
-                    </div>
-                    <div class="flex-1">
-                        <h3 class="text-sm font-extrabold text-slate-900">Boîtier Solaire Température & Alerte</h3>
-                        <p class="text-xs text-slate-600 mt-1">
-                            Capteur autonome sur batterie/solaire (indépendant Senelec) qui prévient sur votre téléphone avant un coup de chaleur ou un refroidissement nocturne.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Tableau de bord capteur en direct -->
-                <div id="sensor-panel" class="mt-3 bg-slate-50 border border-slate-200 rounded-xl p-3 transition-all duration-300">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Capteur Poulailler #01 (Solaire 98%)</span>
-                        <span id="sensor-status-badge" class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
-                            ● Climat Normal
-                        </span>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2 my-2">
-                        <div class="bg-white rounded-lg p-2.5 border border-slate-200/70 text-center">
-                            <span class="text-[11px] text-slate-500 block">Température</span>
-                            <span id="sensor-temp" class="text-xl font-extrabold text-slate-900">28,5 °C</span>
-                        </div>
-                        <div class="bg-white rounded-lg p-2.5 border border-slate-200/70 text-center">
-                            <span class="text-[11px] text-slate-500 block">Humidité</span>
-                            <span id="sensor-hum" class="text-xl font-extrabold text-slate-900">62 %</span>
-                        </div>
-                    </div>
-
-                    <!-- Boîte d'alerte critique masquée par défaut -->
-                    <div id="thermal-alert-box" class="hidden mt-2 bg-red-600 text-white rounded-xl p-3 text-xs space-y-1 shadow-md">
-                        <div class="flex items-center justify-between font-extrabold">
-                            <span>🚨 ALERTE COUP DE CHALEUR (36,8 °C)</span>
-                            <span>MAINTENANT</span>
-                        </div>
-                        <p class="text-red-100 leading-snug">
-                            Seuil critique dépassé ! Ouvrez les bâches latérales, vérifiez l'eau fraîche et activez la ventilation.
-                        </p>
-                    </div>
-
-                    <!-- Bouton de test pour la démonstration -->
-                    <button type="button" id="btn-simulate-heat" class="mt-2.5 w-full bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-xs py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-2">
-                        <span>⚡ Simuler une alerte coup de chaleur (Démo)</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- BARRE DE NAVIGATION INFÉRIEURE (3 ONGLETS LARGES) -->
-    <nav class="bg-white border-t border-slate-200 px-2 py-1.5 fixed bottom-0 w-full max-w-[440px] z-30 flex justify-around items-center shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
-        <button type="button" data-target="tab-suivi" class="nav-btn flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-xl text-forest-800 bg-forest-50 font-bold transition">
-            <span class="text-lg leading-none mb-1">📊</span>
-            <span class="text-[11px] leading-tight text-center">Suivi Bande</span>
+      <!-- Formulaire de saisie rapide -->
+      <div class="card p-4 space-y-3">
+        <h3 class="font-bold text-sm text-gray-800">➕ Enregistrer un relevé de bande</h3>
+        <div class="grid grid-cols-2 gap-3 text-sm">
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Âge de la bande</label>
+            <select id="input-jour" class="w-full border border-gray-300 rounded-lg px-2.5 py-2 bg-white">
+              <option value="1">Jour 1 (Arrivée)</option>
+              <option value="7">Jour 7 (Semaine 1)</option>
+              <option value="14">Jour 14 (Semaine 2)</option>
+              <option value="21">Jour 21 (Semaine 3)</option>
+              <option value="25">Jour 25 (Test interm.)</option>
+              <option value="28" selected>Jour 28 (Semaine 4)</option>
+              <option value="35">Jour 35 (Semaine 5)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Poids moyen pesé (g)</label>
+            <input type="number" id="input-poids" placeholder="Ex: 1780" value="1780"
+              class="w-full border border-gray-300 rounded-lg px-3 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Mortalité de la période</label>
+            <input type="number" id="input-morts" value="2"
+              class="w-full border border-gray-300 rounded-lg px-3 py-1.5" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Eau bue / jour (Litres)</label>
+            <input type="number" id="input-eau" value="145"
+              class="w-full border border-gray-300 rounded-lg px-3 py-1.5" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">Observation terrain (hauteur mangeoires, chaleur, litière...)</label>
+          <input type="text" id="input-note" placeholder="Ex: Mangeoires remontées à hauteur du dos, bonne activité"
+            class="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm" />
+        </div>
+        <button onclick="addRecord()" class="w-full bg-green-700 hover:bg-green-800 text-white font-semibold py-2.5 rounded-xl shadow transition">
+          Enregistrer le relevé (Hors-ligne)
         </button>
+      </div>
 
-        <button type="button" data-target="tab-aliment" class="nav-btn flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
-            <span class="text-lg leading-none mb-1">🌾</span>
-            <span class="text-[11px] leading-tight text-center">Calcul Aliment</span>
-        </button>
+      <!-- Historique des relevés -->
+      <div class="card p-4">
+        <h3 class="font-bold text-sm text-gray-800 mb-2">📋 Historique des pesées & observations</h3>
+        <div id="records-list" class="space-y-2 text-xs"></div>
+      </div>
 
-        <button type="button" data-target="tab-equipement" class="nav-btn flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-500 hover:text-slate-800 font-medium transition">
-            <span class="text-lg leading-none mb-1">🏗️</span>
-            <span class="text-[11px] leading-tight text-center">Évolution</span>
-        </button>
-    </nav>
-</div>
+    </section>
 
-<script>
-    /**
-     * INITIALISATION ET GESTION DE L'ÉTAT DE L'APPLICATION AVICOPILOT SN
-     */
-    document.addEventListener('DOMContentLoaded', () => {
-        // --- 1. NAVIGATION PAR ONGLETS ---
-        const navButtons = document.querySelectorAll('.nav-btn');
-        const tabSections = document.querySelectorAll('.tab-content');
+    <!-- ==================== TAB 2 : CALCULATEUR D'ALIMENT ==================== -->
+    <section id="tab-aliment" class="hidden space-y-4">
 
-        navButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const targetId = btn.getAttribute('data-target');
+      <div class="card p-4 space-y-3">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="font-bold text-base text-gray-800">Simulateur de Coût d'Aliment</h2>
+            <p class="text-xs text-gray-500">Comparez l’aliment fabriqué sur place vs sac industriel</p>
+          </div>
+          <select id="tailleSac" onchange="calcFeed()" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-bold bg-green-50 text-green-900">
+            <option value="50" selected>Sac de 50 kg</option>
+            <option value="25">Sac de 25 kg</option>
+          </select>
+        </div>
 
-                // Mise à jour visuelle des boutons
-                navButtons.forEach(b => {
-                    b.classList.remove('text-forest-800', 'bg-forest-50', 'font-bold');
-                    b.classList.add('text-slate-500', 'font-medium');
-                });
-                btn.classList.remove('text-slate-500', 'font-medium');
-                btn.classList.add('text-forest-800', 'bg-forest-50', 'font-bold');
+        <!-- Comparatif visuel -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <p class="text-xs text-emerald-800 font-medium">Aliment Maison (<span class="lbl-sac">50</span> kg)</p>
+            <p class="text-xl font-extrabold text-emerald-900 mt-1"><span id="res-maison">15 800</span> F</p>
+            <p class="text-[11px] text-emerald-700 mt-0.5"><span id="res-maison-kg">316</span> FCFA / kg</p>
+          </div>
+          <div class="bg-gray-100 border border-gray-200 rounded-xl p-3">
+            <label class="block text-xs text-gray-600 font-medium">Sac Industriel (<span class="lbl-sac">50</span> kg)</label>
+            <input type="number" id="prixIndustriel" value="18000" onchange="calcFeed()"
+              class="w-full mt-1 bg-white border border-gray-300 rounded-lg px-2 py-1 text-base font-bold text-gray-800" />
+            <p class="text-[11px] text-gray-500 mt-0.5"><span id="res-indus-kg">360</span> FCFA / kg</p>
+          </div>
+        </div>
 
-                // Affichage de la section correspondante
-                tabSections.forEach(sec => {
-                    if (sec.id === targetId) {
-                        sec.classList.remove('hidden');
-                    } else {
-                        sec.classList.add('hidden');
-                    }
-                });
-            });
-        });
+        <!-- Économie globale -->
+        <div class="bg-green-800 text-white rounded-xl p-3.5 space-y-1">
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-green-200">Économie par sac :</span>
+            <span class="text-base font-extrabold text-emerald-300" id="res-eco-sac">+ 2 200 FCFA</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-green-200">Économie sur 30 sacs (bande 500 sujets) :</span>
+            <span class="text-base font-extrabold text-white" id="res-eco-bande">66 000 FCFA</span>
+          </div>
+          <div class="flex justify-between items-center pt-1 border-t border-green-700/80">
+            <span class="text-xs text-green-200">Coût aliment / kg poulet (avec IC <span id="feed-ic-ref">1.55</span>) :</span>
+            <span class="text-sm font-bold text-amber-300" id="res-cout-kg-poulet">490 FCFA / kg vif</span>
+          </div>
+        </div>
+      </div>
 
-        // --- FONCTION UTILITAIRE DE NOTIFICATION (TOAST) ---
-        let toastTimeout;
-        function showToast(message, icon = '✅') {
-            const container = document.getElementById('toast-container');
-            const msgEl = document.getElementById('toast-message');
-            const iconEl = document.getElementById('toast-icon');
+      <!-- Composition de la formule (base 100 kg ramenée au sac) -->
+      <div class="card p-4 space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="font-bold text-sm text-gray-800">Composition & Prix des matières premières</h3>
+          <span class="text-xs text-gray-500">Total : <strong id="total-pct">100</strong>%</span>
+        </div>
 
-            msgEl.textContent = message;
-            iconEl.textContent = icon;
+        <div class="space-y-2.5 text-xs">
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <span class="col-span-5 font-medium">Maïs grain (%) / Prix kg</span>
+            <input type="number" id="pct-mais" value="60" onchange="calcFeed()" class="col-span-3 border rounded-lg px-2 py-1.5 text-center font-semibold" />
+            <input type="number" id="px-mais" value="235" onchange="calcFeed()" class="col-span-4 border rounded-lg px-2 py-1.5 text-right font-semibold" />
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <span class="col-span-5 font-medium">Tourteau Soja (%) / Prix kg</span>
+            <input type="number" id="pct-soja" value="22" onchange="calcFeed()" class="col-span-3 border rounded-lg px-2 py-1.5 text-center font-semibold" />
+            <input type="number" id="px-soja" value="440" onchange="calcFeed()" class="col-span-4 border rounded-lg px-2 py-1.5 text-right font-semibold" />
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <span class="col-span-5 font-medium">Son de blé (%) / Prix kg</span>
+            <input type="number" id="pct-son" value="12" onchange="calcFeed()" class="col-span-3 border rounded-lg px-2 py-1.5 text-center font-semibold" />
+            <input type="number" id="px-son" value="180" onchange="calcFeed()" class="col-span-4 border rounded-lg px-2 py-1.5 text-right font-semibold" />
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <span class="col-span-5 font-medium">Concentré / CMV (%) / kg</span>
+            <input type="number" id="pct-cmv" value="6" onchange="calcFeed()" class="col-span-3 border rounded-lg px-2 py-1.5 text-center font-semibold" />
+            <input type="number" id="px-cmv" value="940" onchange="calcFeed()" class="col-span-4 border rounded-lg px-2 py-1.5 text-right font-semibold" />
+          </div>
+        </div>
+        <p class="text-[11px] text-gray-500">
+          💡 Astuce terrain : vous pouvez aussi intégrer l'ajout de mélasse diluée pour réduire la poussière et améliorer l'appétence.
+        </p>
+      </div>
 
-            container.classList.remove('opacity-0', '-translate-y-2', 'pointer-events-none');
-            container.classList.add('opacity-100', 'translate-y-0');
+    </section>
 
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                container.classList.remove('opacity-100', 'translate-y-0');
-                container.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
-            }, 3000);
-        }
+    <!-- ==================== TAB 3 : ÉVOLUTION & SÉCURISATION ==================== -->
+    <section id="tab-evolution" class="hidden space-y-4">
 
-        // --- 2. ONGLET 1 : DONNÉES DE BANDE & GRAPHIQUE COBB 500 ---
-        const initialCount = 500;
-        let currentDay = 25;
-        let totalDeaths = 9;
-        let totalSacs = 21.6;
+      <!-- Simulateur d'alerte climatique -->
+      <div class="card p-4 space-y-3">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="font-bold text-base text-gray-800">Sécurisation Climatique (Palier 3)</h2>
+            <p class="text-xs text-gray-500">Simulation de boîtier autonome (batterie / solaire)</p>
+          </div>
+          <span class="text-xl">🌡️</span>
+        </div>
 
-        // Standards Cobb 500 (g)
-        const labels = ['J7', 'J14', 'J21', 'J25', 'J28', 'J30', 'J35'];
-        const standardWeights = [190, 480, 960, 1445, 1730, 1920, 2250];
-        // Poids réels enregistrés (null pour les jours futurs)
-        const realWeights = [195, 495, 985, 1490, null, null, null];
+        <div id="sensor-box" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between transition">
+          <div>
+            <p class="text-xs text-gray-500">Ambiance poulailler</p>
+            <p class="text-2xl font-extrabold text-emerald-900" id="sim-temp">28.4 °C</p>
+            <p class="text-xs text-emerald-700 font-medium" id="sim-status">✅ Confort thermique optimal (HR 62%)</p>
+          </div>
+          <div class="text-right text-xs text-gray-500">
+            <p>Batterie : <strong>94%</strong></p>
+            <p>Réseau : <strong>SMS / Local</strong></p>
+          </div>
+        </div>
 
-        const ctx = document.getElementById('growthChart').getContext('2d');
-        const growthChart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [
-                    {
-                        label: 'Bande #04 (Réel)',
-                        data: realWeights,
-                        borderColor: '#15803d',
-                        backgroundColor: 'rgba(21, 128, 61, 0.12)',
-                        borderWidth: 3,
-                        pointBackgroundColor: '#15803d',
-                        pointRadius: 4.5,
-                        tension: 0.3,
-                        fill: true,
-                        spanGaps: true
-                    },
-                    {
-                        label: 'Standard Cobb 500',
-                        data: standardWeights,
-                        borderColor: '#f59e0b',
-                        borderWidth: 2,
-                        borderDash: [5, 5],
-                        pointBackgroundColor: '#f59e0b',
-                        pointRadius: 3,
-                        tension: 0.3,
-                        fill: false
-                    }
-                ]
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <button onclick="simClimat('normal')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-semibold py-2 px-2 rounded-lg">
+            Normal (28°C)
+          </button>
+          <button onclick="simClimat('chaud')" class="bg-red-100 hover:bg-red-200 text-red-900 font-semibold py-2 px-2 rounded-lg">
+            🔥 Coup de chaud
+          </button>
+          <button onclick="simClimat('froid')" class="bg-blue-100 hover:bg-blue-200 text-blue-900 font-semibold py-2 px-2 rounded-lg">
+            ❄️ Froid nocturne
+          </button>
+        </div>
+        <div id="sim-action" class="hidden text-xs bg-red-50 border border-red-300 text-red-900 rounded-lg p-2.5 font-medium"></div>
+      </div>
+
+      <!-- Feuille de route en 4 paliers -->
+      <div class="card p-4 space-y-3">
+        <h3 class="font-bold text-sm text-gray-800">Parcours progressif sans risque financier</h3>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-green-50 border border-green-300">
+            <div class="flex justify-between font-bold text-green-900">
+              <span>Palier 1 — Carnet Numérique & Calculateur</span>
+              <span class="bg-green-700 text-white px-2 py-0.5 rounded-full text-[10px]">0 FCFA matériel</span>
+            </div>
+            <p class="text-gray-700 mt-1">Suivi hors-ligne des pesées Cobb 500, calcul exact de l’IC et simulation du coût de l’aliment en FCFA.</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-200">
+            <div class="flex justify-between font-bold text-gray-800">
+              <span>Palier 2 — Équipement Mécanique Anti-Gaspillage</span>
+              <span class="text-gray-500 text-[10px]">Zéro électricité</span>
+            </div>
+            <p class="text-gray-600 mt-1">Treuils manuels et lignes d’abreuvoirs/mangeoires réglables en hauteur pour éviter le gaspillage d’aliment (Erreur n°1 sur l’IC).</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-200">
+            <div class="flex justify-between font-bold text-gray-800">
+              <span>Palier 3 — Capteurs d’Alerte Chaleur / Froid</span>
+              <span class="text-gray-500 text-[10px]">Batterie / Solaire</span>
+            </div>
+            <p class="text-gray-600 mt-1">Surveillance température & humidité avec alerte immédiate pour éviter la mortalité brutale.</p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-gray-50 border border-gray-200">
+            <div class="flex justify-between font-bold text-gray-800">
+              <span>Palier 4 — Poulailler Automatisé Sur Mesure</span>
+              <span class="text-gray-500 text-[10px]">Passage à l'échelle</span>
+            </div>
+            <p class="text-gray-600 mt-1">Distribution d’aliment automatisée, ventilation et gestion de bâtiment pour les fermes qui montent en capacité.</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // Standard Cobb 500 (poids en g)
+    const cobbStandard = { 1: 42, 7: 185, 14: 480, 21: 965, 25: 1440, 28: 1690, 35: 2250 };
+
+    const defaultRecords = [
+      { jour: 1, poids: 43, morts: 2, eau: 25, note: "Mise en place poussins, température démarrage 32°C" },
+      { jour: 7, poids: 192, morts: 4, eau: 45, note: "Bonne prise d'aliment démarrage" },
+      { jour: 14, poids: 505, morts: 3, eau: 80, note: "Treuil relevé de 4 cm (mangeoires à hauteur du dos)" },
+      { jour: 21, poids: 1010, morts: 3, eau: 115, note: "Transition aliment croissance, litière sèche" },
+      { jour: 25, poids: 1490, morts: 2, eau: 135, note: "Lot homogène, aliment maison avec mélasse" }
+    ];
+
+    let records = JSON.parse(localStorage.getItem('avicopilot_records')) || [...defaultRecords];
+    let chartInstance = null;
+
+    function switchTab(tab) {
+      ['suivi', 'aliment', 'evolution'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+        document.getElementById('btn-' + t).classList.remove('tab-active');
+        document.getElementById('btn-' + t).classList.add('text-gray-500');
+      });
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.getElementById('btn-' + tab).classList.add('tab-active');
+      document.getElementById('btn-' + tab).classList.remove('text-gray-500');
+      if (tab === 'aliment') calcFeed();
+    }
+
+    function recalculateAll() {
+      records.sort((a, b) => a.jour - b.jour);
+      localStorage.setItem('avicopilot_records', JSON.stringify(records));
+
+      const effectifDepart = parseInt(document.getElementById('effectifDepart').value) || 500;
+      const sacsEntres = parseFloat(document.getElementById('sacsEntres').value) || 0;
+      const sacsRestants = parseFloat(document.getElementById('sacsRestants').value) || 0;
+      const sujetsVendus = parseInt(document.getElementById('sujetsVendus').value) || 0;
+
+      const totalMorts = records.reduce((sum, r) => sum + (parseInt(r.morts) || 0), 0);
+      const vivantsPresents = Math.max(0, effectifDepart - totalMorts - sujetsVendus);
+      const sujetsProductifs = vivantsPresents + sujetsVendus; // Exclut les morts comme expliqué dans la vidéo
+
+      const last = records[records.length - 1] || { jour: 1, poids: 42 };
+      const stdPoids = cobbStandard[last.jour] || last.poids;
+      const ecart = last.poids - stdPoids;
+
+      // Aliment consommé (kg)
+      const alimentConsoKg = Math.max(0, (sacsEntres - sacsRestants) * 50);
+
+      // Poids vif produit (kg)
+      const biomasseKg = (sujetsProductifs * last.poids) / 1000;
+
+      // IC exact = Aliment consommé / Poids vif produit
+      const ic = biomasseKg > 0 ? (alimentConsoKg / biomasseKg) : 0;
+
+      // GMQ = (Poids actuel - Poids J1) / Nombre de jours
+      const poidsInit = records[0] ? records[0].poids : 42;
+      const gmq = last.jour > 1 ? ((last.poids - poidsInit) / (last.jour - 1)) : 0;
+
+      // Mise à jour DOM
+      document.getElementById('kpi-jour').textContent = 'J' + last.jour;
+      document.getElementById('kpi-poids').textContent = last.poids.toLocaleString('fr-FR');
+      const ecartEl = document.getElementById('kpi-ecart');
+      ecartEl.textContent = `${ecart >= 0 ? '+' : ''}${ecart} g vs standard Cobb 500`;
+      ecartEl.className = `text-xs font-medium mt-1 ${ecart >= 0 ? 'text-green-700' : 'text-red-600'}`;
+
+      document.getElementById('kpi-ic').textContent = ic.toFixed(2);
+      document.getElementById('kpi-conso-kg').textContent = Math.round(alimentConsoKg).toLocaleString('fr-FR');
+      document.getElementById('kpi-gmq').textContent = gmq.toFixed(1);
+      document.getElementById('kpi-biomasse').textContent = Math.round(biomasseKg).toLocaleString('fr-FR');
+
+      document.getElementById('kpi-vivants').textContent = vivantsPresents;
+      document.getElementById('kpi-depart-lbl').textContent = effectifDepart;
+      document.getElementById('kpi-morts').textContent = totalMorts;
+      document.getElementById('kpi-taux-mort').textContent = ((totalMorts / effectifDepart) * 100).toFixed(1);
+
+      // Mettre à jour l'IC de référence dans l'onglet Aliment
+      if (ic > 0.5) {
+        document.getElementById('feed-ic-ref').textContent = ic.toFixed(2);
+      }
+
+      renderRecords();
+      renderChart();
+    }
+
+    function addRecord() {
+      const jour = parseInt(document.getElementById('input-jour').value);
+      const poids = parseInt(document.getElementById('input-poids').value);
+      const morts = parseInt(document.getElementById('input-morts').value) || 0;
+      const eau = parseInt(document.getElementById('input-eau').value) || 0;
+      const note = document.getElementById('input-note').value.trim() || "Suivi de routine";
+
+      if (!poids || poids <= 0) {
+        alert("Veuillez saisir un poids moyen valide en grammes.");
+        return;
+      }
+
+      const idx = records.findIndex(r => r.jour === jour);
+      if (idx >= 0) {
+        records[idx] = { jour, poids, morts, eau, note };
+      } else {
+        records.push({ jour, poids, morts, eau, note });
+      }
+      document.getElementById('input-note').value = "";
+      recalculateAll();
+    }
+
+    function resetDemoData() {
+      records = [...defaultRecords];
+      document.getElementById('effectifDepart').value = 500;
+      document.getElementById('sacsEntres').value = 30;
+      document.getElementById('sacsRestants').value = 15.2;
+      document.getElementById('sujetsVendus').value = 0;
+      recalculateAll();
+    }
+
+    function renderRecords() {
+      const container = document.getElementById('records-list');
+      container.innerHTML = records.slice().reverse().map(r => `
+        <div class="p-2.5 bg-gray-50 rounded-lg border border-gray-200 flex justify-between items-start gap-2">
+          <div>
+            <span class="font-bold text-green-800">Jour ${r.jour}</span> •
+            <span class="font-bold text-gray-900">${r.poids.toLocaleString('fr-FR')} g</span>
+            <span class="text-gray-500">(${r.morts} morts • ${r.eau} L eau/j)</span>
+            <p class="text-gray-600 mt-0.5">${r.note}</p>
+          </div>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-white border text-gray-600">
+            Std: ${cobbStandard[r.jour] || '-'}g
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById('growthChart').getContext('2d');
+      const labels = [1, 7, 14, 21, 25, 28, 35];
+      const stdData = labels.map(j => cobbStandard[j]);
+      const realData = labels.map(j => {
+        const found = records.find(r => r.jour === j);
+        return found ? found.poids : null;
+      });
+
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels.map(j => 'J' + j),
+          datasets: [
+            {
+              label: 'Votre Bande (g)',
+              data: realData,
+              borderColor: '#15803d',
+              backgroundColor: 'rgba(21, 128, 61, 0.12)',
+              borderWidth: 3,
+              tension: 0.3,
+              fill: true,
+              spanGaps: true
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: ctx => `${ctx.dataset.label} : ${ctx.parsed.y} g`
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: { color: '#f1f5f9' },
-                        ticks: {
-                            font: { size: 10, family: 'Inter' },
-                            callback: val => val + 'g'
-                        }
-                    },
-                    x: {
-                        grid: { display: false },
-                        ticks: { font: { size: 11, weight: 'bold', family: 'Inter' } }
-                    }
-                }
+            {
+              label: 'Standard Cobb 500 (g)',
+              data: stdData,
+              borderColor: '#9ca3af',
+              borderDash: [5, 5],
+              borderWidth: 2,
+              tension: 0.3,
+              pointRadius: 2
             }
-        });
-
-        // Mise à jour dynamique via le formulaire du jour
-        const dailyForm = document.getElementById('daily-entry-form');
-        dailyForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            const selectedDay = parseInt(document.getElementById('input-day').value, 10);
-            const addedDeaths = Math.max(0, parseInt(document.getElementById('input-mortality').value || 0, 10));
-            const addedSacs = Math.max(0, parseFloat(document.getElementById('input-sacs').value || 0));
-            const newWeight = parseInt(document.getElementById('input-weight').value || 0, 10);
-
-            if (!newWeight || newWeight < 50) {
-                showToast('Veuillez saisir un poids valide en grammes.', '⚠️');
-                return;
-            }
-
-            currentDay = selectedDay;
-            totalDeaths += addedDeaths;
-            totalSacs += addedSacs;
-
-            const aliveCount = Math.max(1, initialCount - totalDeaths);
-            const mortalityPct = ((totalDeaths / initialCount) * 100).toFixed(1).replace('.', ',');
-
-            // Calcul Indice de Consommation (Aliment total en kg / Poids vif total en kg)
-            const totalFeedKg = totalSacs * 50;
-            const totalLiveWeightKg = (aliveCount * newWeight) / 1000;
-            const icValue = (totalFeedKg / totalLiveWeightKg).toFixed(2).replace('.', ',');
-
-            // Trouver l'index du jour dans le graphique
-            const dayIndex = labels.indexOf('J' + selectedDay);
-            const refWeight = dayIndex !== -1 ? standardWeights[dayIndex] : 1445;
-            if (dayIndex !== -1) {
-                realWeights[dayIndex] = newWeight;
-                growthChart.update();
-            }
-
-            // Mise à jour des KPIs à l'écran
-            document.getElementById('header-day-badge').textContent = `Jour ${currentDay} / 35`;
-            document.getElementById('kpi-day-label').textContent = `J${currentDay}`;
-            document.getElementById('kpi-ref-day').textContent = `J${currentDay}`;
-            document.getElementById('kpi-ref-weight').textContent = `${refWeight.toLocaleString('fr-FR')} g`;
-            document.getElementById('kpi-weight').textContent = `${newWeight.toLocaleString('fr-FR')} g`;
-
-            const diff = newWeight - refWeight;
-            const diffBadge = document.getElementById('kpi-weight-diff');
-            if (diff >= 0) {
-                diffBadge.textContent = `+${diff} g vs Standard`;
-                diffBadge.className = 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold px-2.5 py-1 rounded-xl';
-            } else {
-                diffBadge.textContent = `${diff} g vs Standard`;
-                diffBadge.className = 'bg-amber-500/30 border border-amber-300/50 text-amber-100 text-xs font-bold px-2.5 py-1 rounded-xl';
-            }
-
-            document.getElementById('kpi-mortality-pct').textContent = `${mortalityPct} %`;
-            document.getElementById('kpi-mortality-count').textContent = `${totalDeaths} sujets / ${initialCount}`;
-            document.getElementById('kpi-ic').textContent = icValue;
-            document.getElementById('kpi-sacs-total').textContent = `${totalSacs.toFixed(1).replace('.', ',')} sacs (50 kg)`;
-
-            // Réinitialiser la mortalité du jour à 0 après saisie
-            document.getElementById('input-mortality').value = 0;
-
-            showToast(`Relevé J${currentDay} enregistré hors-ligne !`, '✅');
-        });
-
-        // --- 3. ONGLET 2 : CALCULATEUR ALIMENT EN TEMPS RÉEL ---
-        const indPriceInput = document.getElementById('ind-bag-price');
-        const ingInputs = document.querySelectorAll('.ing-input');
-
-        function formatFCFA(amount) {
-            return Math.round(amount).toLocaleString('fr-FR') + ' F';
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: { y: { beginAtZero: true, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
         }
+      });
+    }
 
-        function recalculateFeed() {
-            const indPrice = Math.max(0, parseFloat(indPriceInput.value) || 0);
-            const ingredients = ['mais', 'soja', 'ble', 'conc'];
-            let homemadeTotal = 0;
-            let totalWeight = 0;
+    function calcFeed() {
+      const tailleSac = parseFloat(document.getElementById('tailleSac').value) || 50;
+      document.querySelectorAll('.lbl-sac').forEach(el => el.textContent = tailleSac);
 
-            ingredients.forEach(ing => {
-                const qtyEl = document.querySelector(`.ing-input[data-ing="${ing}"][data-field="qty"]`);
-                const priceEl = document.querySelector(`.ing-input[data-ing="${ing}"][data-field="price"]`);
-                const qty = Math.max(0, parseFloat(qtyEl.value) || 0);
-                const price = Math.max(0, parseFloat(priceEl.value) || 0);
-                const subTotal = qty * price;
+      const pMais = parseFloat(document.getElementById('pct-mais').value) || 0;
+      const pSoja = parseFloat(document.getElementById('pct-soja').value) || 0;
+      const pSon = parseFloat(document.getElementById('pct-son').value) || 0;
+      const pCmv = parseFloat(document.getElementById('pct-cmv').value) || 0;
 
-                homemadeTotal += subTotal;
-                totalWeight += qty;
+      const totalPct = pMais + pSoja + pSon + pCmv;
+      const pctEl = document.getElementById('total-pct');
+      pctEl.textContent = totalPct;
+      pctEl.className = totalPct === 100 ? 'text-green-700 font-bold' : 'text-red-600 font-bold';
 
-                const subEl = document.getElementById(`sub-${ing}`);
-                if (subEl) {
-                    subEl.textContent = Math.round(subTotal).toLocaleString('fr-FR') + ' FCFA';
-                }
-            });
+      const pxMais = parseFloat(document.getElementById('px-mais').value) || 0;
+      const pxSoja = parseFloat(document.getElementById('px-soja').value) || 0;
+      const pxSon = parseFloat(document.getElementById('px-son').value) || 0;
+      const pxCmv = parseFloat(document.getElementById('px-cmv').value) || 0;
 
-            // Badge poids total de la formule
-            const weightBadge = document.getElementById('total-weight-badge');
-            weightBadge.textContent = `Total : ${totalWeight} kg`;
-            if (Math.abs(totalWeight - 50) > 0.1) {
-                weightBadge.className = 'text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-lg';
-            } else {
-                weightBadge.className = 'text-xs font-extrabold bg-forest-50 text-forest-800 border border-forest-200 px-2.5 py-1 rounded-lg';
-            }
+      const coutKgMaison = ((pMais * pxMais) + (pSoja * pxSoja) + (pSon * pxSon) + (pCmv * pxCmv)) / 100;
+      const coutSacMaison = Math.round(coutKgMaison * tailleSac);
 
-            // Calcul des économies
-            const savingsPerBag = indPrice - homemadeTotal;
-            const savingsPct = indPrice > 0 ? ((savingsPerBag / indPrice) * 100).toFixed(1).replace('.', ',') : '0,0';
-            const bandSavings = savingsPerBag * 35; // Base 35 sacs de 50 kg pour 500 poulets
+      const prixIndus = parseFloat(document.getElementById('prixIndustriel').value) || 0;
+      const coutKgIndus = prixIndus / tailleSac;
 
-            document.getElementById('calc-homemade-total').textContent = formatFCFA(homemadeTotal);
+      const ecoSac = prixIndus - coutSacMaison;
+      const nbSacsBande = tailleSac === 50 ? 30 : 60;
+      const ecoBande = ecoSac * nbSacsBande;
 
-            const bagEl = document.getElementById('calc-savings-bag');
-            const pctEl = document.getElementById('calc-savings-pct');
-            const bandEl = document.getElementById('calc-band-savings');
+      const icRef = parseFloat(document.getElementById('feed-ic-ref').textContent) || 1.55;
+      const coutKgPoulet = Math.round(coutKgMaison * icRef);
 
-            if (savingsPerBag >= 0) {
-                bagEl.textContent = `+${formatFCFA(savingsPerBag)}`;
-                pctEl.textContent = `-${savingsPct} % d'économie`;
-                bandEl.textContent = `+${Math.round(bandSavings).toLocaleString('fr-FR')} FCFA gagnés`;
-            } else {
-                bagEl.textContent = `${formatFCFA(savingsPerBag)}`;
-                pctEl.textContent = `Surcoût de ${Math.abs(parseFloat(savingsPct.replace(',', '.'))).toFixed(1).replace('.', ',')} %`;
-                bandEl.textContent = `${Math.round(bandSavings).toLocaleString('fr-FR')} FCFA`;
-            }
-        }
+      document.getElementById('res-maison').textContent = coutSacMaison.toLocaleString('fr-FR');
+      document.getElementById('res-maison-kg').textContent = Math.round(coutKgMaison);
+      document.getElementById('res-indus-kg').textContent = Math.round(coutKgIndus);
 
-        indPriceInput.addEventListener('input', recalculateFeed);
-        ingInputs.forEach(input => input.addEventListener('input', recalculateFeed));
-        recalculateFeed(); // Calcul initial au chargement
+      const ecoSacEl = document.getElementById('res-eco-sac');
+      ecoSacEl.textContent = `${ecoSac >= 0 ? '+ ' : ''}${ecoSac.toLocaleString('fr-FR')} FCFA`;
+      document.getElementById('res-eco-bande').textContent = `${ecoBande.toLocaleString('fr-FR')} FCFA`;
+      document.getElementById('res-cout-kg-poulet').textContent = `${coutKgPoulet.toLocaleString('fr-FR')} FCFA / kg vif`;
+    }
 
-        // --- 4. ONGLET 3 : SIMULATION ALERTE THERMIQUE IOT ---
-        let isHeatAlertActive = false;
-        const btnSimulateHeat = document.getElementById('btn-simulate-heat');
-        const sensorTemp = document.getElementById('sensor-temp');
-        const sensorHum = document.getElementById('sensor-hum');
-        const sensorBadge = document.getElementById('sensor-status-badge');
-        const thermalAlertBox = document.getElementById('thermal-alert-box');
-        const sensorPanel = document.getElementById('sensor-panel');
+    function simClimat(mode) {
+      const box = document.getElementById('sensor-box');
+      const temp = document.getElementById('sim-temp');
+      const status = document.getElementById('sim-status');
+      const action = document.getElementById('sim-action');
 
-        btnSimulateHeat.addEventListener('click', () => {
-            isHeatAlertActive = !isHeatAlertActive;
+      if (mode === 'normal') {
+        box.className = "bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between transition";
+        temp.className = "text-2xl font-extrabold text-emerald-900";
+        temp.textContent = "28.4 °C";
+        status.className = "text-xs text-emerald-700 font-medium";
+        status.textContent = "✅ Confort thermique optimal (HR 62%)";
+        action.classList.add('hidden');
+      } else if (mode === 'chaud') {
+        box.className = "bg-red-50 border border-red-300 rounded-xl p-3.5 flex items-center justify-between transition";
+        temp.className = "text-2xl font-extrabold text-red-700";
+        temp.textContent = "36.8 °C ⚠️";
+        status.className = "text-xs text-red-700 font-bold";
+        status.textContent = "🚨 Alerte coup de chaleur (Stress thermique)";
+        action.className = "text-xs bg-red-50 border border-red-300 text-red-900 rounded-lg p-2.5 font-medium";
+        action.innerHTML = "🔔 <strong>Alerte envoyée à l'éleveur :</strong> Ouvrir les rideaux latéraux, activer la ventilation et vérifier l'eau fraîche pour éviter la chute de consommation et la mortalité.";
+        action.classList.remove('hidden');
+      } else if (mode === 'froid') {
+        box.className = "bg-blue-50 border border-blue-300 rounded-xl p-3.5 flex items-center justify-between transition";
+        temp.className = "text-2xl font-extrabold text-blue-800";
+        temp.textContent = "19.2 °C ❄️";
+        status.className = "text-xs text-blue-700 font-bold";
+        status.textContent = "⚠️ Chute thermique nocturne détectée";
+        action.className = "text-xs bg-blue-50 border border-blue-300 text-blue-900 rounded-lg p-2.5 font-medium";
+        action.innerHTML = "🔔 <strong>Alerte envoyée à l'éleveur :</strong> Fermer les bâches contre les courants d'air et relancer le chauffage d'appoint pour protéger l'IC.";
+        action.classList.remove('hidden');
+      }
+    }
 
-            if (isHeatAlertActive) {
-                sensorTemp.textContent = '36,8 °C';
-                sensorTemp.classList.replace('text-slate-900', 'text-red-600');
-                sensorHum.textContent = '38 %';
-                sensorBadge.textContent = '🚨 ALERTE CRITIQUE';
-                sensorBadge.className = 'text-[11px] font-extrabold bg-red-100 text-red-700 px-2 py-0.5 rounded-full';
-                thermalAlertBox.classList.remove('hidden');
-                sensorPanel.classList.add('border-red-400', 'bg-red-50/60', 'alert-pulse');
-                btnSimulateHeat.innerHTML = '<span>🔄 Revenir à la normale</span>';
-                btnSimulateHeat.classList.replace('bg-slate-900', 'bg-forest-700');
-                showToast('Notification SMS/Push envoyée à l\'éleveur !', '🚨');
-            } else {
-                sensorTemp.textContent = '28,5 °C';
-                sensorTemp.classList.replace('text-red-600', 'text-slate-900');
-                sensorHum.textContent = '62 %';
-                sensorBadge.textContent = '● Climat Normal';
-                sensorBadge.className = 'text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full';
-                thermalAlertBox.classList.add('hidden');
-                sensorPanel.classList.remove('border-red-400', 'bg-red-50/60', 'alert-pulse');
-                btnSimulateHeat.innerHTML = '<span>⚡ Simuler une alerte coup de chaleur (Démo)</span>';
-                btnSimulateHeat.classList.replace('bg-forest-700', 'bg-slate-900');
-                showToast('Température stabilisée dans le bâtiment.', '🌡️');
-            }
-        });
-    });
-</script>
-
+    // Init
+    recalculateAll();
+    calcFeed();
+  </script>
 </body>
 </html>
